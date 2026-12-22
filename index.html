@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign promotion planner</title>
+<meta name="claude:search" content="A clickable concept demo of a guided assistant that helps a nonprofit promote its approved offering on LENDonate. A person answers questions about staff, board, social channels, email and supportive influencers, and a 30-day outreach calendar fills in beside the chat, followed by weekly steps until the campaign closes, with owners, risks and draft messages. The page takes on the nonprofit's own color and logo. Also: marketing planner, outreach calendar, wizard mock-up.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--brand:#0f5c6e;--on:#fff;--bg:light-dark(#fff,#131516);--ink:light-dark(#17191a,#f0f1f1);--soft:light-dark(#5a6063,#a9b0b3);--line:light-dark(#dcdfe0,#34393b);--cell:light-dark(#f4f5f5,#1d2022);
+--paper:light-dark(#ffe19a,#6a4e08);--story:light-dark(#ffc9b8,#7a3320);--people:light-dark(#c5dbff,#234a86);--voice:light-dark(#bfe8cf,#1f5c3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",Figtree,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(340px,5fr) minmax(0,8fr);height:100%}
+#chat{background:var(--brand);color:var(--on);display:flex;flex-direction:column;height:100%;overflow:hidden}
+#chat :focus-visible{outline-color:currentColor}
+#chat header{display:flex;gap:12px;align-items:center;padding:18px 24px 14px}
+#mark{flex:none;width:46px;height:46px;border-radius:10px;background:var(--on);color:var(--brand);display:grid;place-items:center;font:700 19px "Familjen Grotesk",sans-serif;overflow:hidden}
+#mark img{width:100%;height:100%;object-fit:contain;background:#fff}
+#chat h1{font-size:22px;overflow-wrap:anywhere}
+#chat header p{font-size:14px}
+#prog{height:6px;margin:0 24px;border-radius:3px;background:color-mix(in srgb,var(--on) 28%,transparent)}
+#prog i{display:block;height:100%;border-radius:3px;background:var(--on);transition:width .3s}
+#log{flex:1;overflow-y:auto;padding:20px 24px 28px;display:flex;flex-direction:column;gap:12px}
+#log>*{flex:none}
+#log .you{align-self:flex-end;max-width:88%;text-align:start;background:color-mix(in srgb,var(--on) 16%,transparent);border:1px solid color-mix(in srgb,var(--on) 55%,transparent);border-radius:14px 14px 3px 14px;padding:8px 14px;overflow-wrap:anywhere}
+#log .you small{display:block;font-size:13px;text-decoration:underline}
+#log .ack{max-width:94%}
+#log .add{font-size:14px;font-weight:600}
+.q{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px;display:grid;gap:14px;outline:0;margin-top:4px}
+#chat .q :focus-visible{outline-color:var(--ink)}
+.q h2{font-size:23px}
+.q .hint{font-size:15px;color:var(--soft)}
+.opts{display:grid;gap:8px}
+.opt{display:block;width:100%;text-align:start;background:var(--cell);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600}
+.opt small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.opt:hover{border-color:var(--ink)}
+label.opt{display:flex;gap:10px;align-items:center;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--brand)}
+input[type=text],input[type=date],textarea{width:100%;min-height:46px;background:var(--bg);border:1px solid var(--soft);border-radius:10px;padding:10px 12px}
+.go{background:var(--brand);color:var(--on);border:0;border-radius:10px;padding:10px 18px;font-weight:700}
+.plain{background:none;border:1px solid currentColor;border-radius:10px;padding:8px 14px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);padding:0}
+.sw[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+input[type=color]{width:54px;height:44px;padding:2px;background:var(--bg);border:1px solid var(--soft);border-radius:10px}
+.err{color:light-dark(#a3150c,#ff9d94);font-weight:600;font-size:15px}
+#chat footer{padding:10px 24px 14px;display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid color-mix(in srgb,var(--on) 30%,transparent)}
+#plan{overflow-y:auto;height:100%;padding:26px clamp(16px,3vw,44px) 40px;display:flex;flex-direction:column;gap:30px;container-type:inline-size}
+#plan>*{flex:none}
+#plan h2{font-size:clamp(28px,4.6cqi,42px)}
+#plan h3{font-size:22px;margin-bottom:12px}
+.sub{color:var(--soft);margin-top:6px;max-width:68ch}
+.key{display:flex;flex-wrap:wrap;gap:6px 8px;margin:14px 0 10px;font-size:14px}
+.key span{padding:2px 10px;border-radius:6px}
+.msg{background:var(--paper)}.chan{background:var(--story)}.team{background:var(--people)}.voice{background:var(--voice)}.launch{background:var(--brand);color:var(--on)}
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.cal b.wd{font-size:14px;font-weight:600;color:var(--soft)}
+.day{background:var(--cell);border-radius:8px;min-height:92px;padding:6px;display:flex;flex-direction:column;gap:4px}
+.day.off{background:none}
+.day.big{background:var(--brand);color:var(--on)}
+.day p{font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px}
+.day p b{font-weight:700}
+.t{display:block;font-size:13px;line-height:1.2;font-weight:600;border-radius:5px;padding:4px 6px}
+.day.big .t{background:none;padding:0;font-size:17px;font-weight:700}
+.hol{font-size:13px;color:var(--soft)}
+.t.done{text-decoration:line-through}
+.new{animation:pop .7s}
+@keyframes pop{from{transform:scale(.6);opacity:0}60%{transform:scale(1.06)}}
+.waves{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);gap:8px 14px;align-items:center}
+.waves small{font-size:14px;color:var(--soft)}
+.lane{background:var(--cell);border-radius:6px;height:26px}
+.lane span{display:block;height:100%;border-radius:6px}
+.live{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:5px}
+.live li{background:var(--brand);color:var(--on);border-radius:8px;padding:10px 12px;min-height:76px}
+.live li:last-child{background:var(--cell);color:var(--ink)}
+.live small{display:block;font-size:13px}
+.live b{font-size:17px;line-height:1.2}
+.risks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.risks li{background:var(--paper);border-radius:10px;padding:12px 16px}
+.risks b{display:block}
+.wk{margin-bottom:20px}
+.wk h4{margin:0 0 4px;font-size:16px}
+.task{display:grid;grid-template-columns:20px 74px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;align-items:start}
+.task input{margin-top:2px}
+.task time{font-size:14px;color:var(--soft)}
+.task .tag{font-size:13px;border-radius:5px;padding:1px 7px;margin-inline-start:6px;white-space:nowrap}
+.task small{display:block;font-size:15px;color:var(--soft)}
+.draft{border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
+.draft pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 14px;max-width:68ch}
+.fine{font-size:14px;color:var(--soft);max-width:75ch}
+.fine a{color:inherit}
+@media(max-width:860px){html,body{height:auto}main{display:block;height:auto}#chat{height:auto}#log{max-height:min(74vh,680px)}#plan{height:auto;overflow:visible}}
+@media(max-width:560px){#chat header,#log,#chat footer{padding-left:16px;padding-right:16px}#prog{margin:0 16px}.day{min-height:58px;padding:4px}.day:not(.big) .t{font-size:0;height:10px;padding:0}.day.big .t{font-size:13px}.day p span{display:none}.waves{grid-template-columns:minmax(0,1fr) max-content}.waves .lane{grid-column:1/-1}.task{grid-template-columns:20px minmax(0,1fr)}.task>div{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<section id="chat" aria-label="Assistant">
+<header><div id="mark"></div><div><h1 id="org"></h1><p>Concept demo: promoting your LENDonate offering</p></div></header>
+<div id="prog"><i></i></div>
+<div id="log"></div>
+<footer><button class="plain" id="fill">Fill the rest with sample answers</button><button class="plain" id="reset">Start over</button></footer>
+</section>
+<section id="plan" aria-label="30-day plan"></section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const holiday=d=>["12-25","1-1"].includes(d.getMonth()+1+"-"+d.getDate()), off=d=>d.getDay()%6===0||holiday(d);
+const wkday=d=>{while(off(d))d=addD(d,1);return d};
+const fmt=(d,o={month:'short',day:'numeric'})=>d.toLocaleDateString('en-US',o);
+const earliest=()=>wkday(addD(new Date(),29));
+
+let S={a:{},done:{},edit:null,last:null};
+
+/* Values the plan needs, worked out from the answers */
+const der=a=>{const social=a.social||[];return{goal:a.goal,org:a.org||'Your organization',launch:a.date?parse(a.date):earliest(),social,best:NET[a.best||social[0]],fund:(a.fund||'').replace(/\.+$/,'')}};
+const NET={facebook:'Facebook',instagram:'Instagram',linkedin:'LinkedIn',tiktok:'TikTok',youtube:'YouTube',x:'X'};
+const CAUSE={housing:'Housing and homelessness',food:'Food and hunger',education:'Education and youth',health:'Health',arts:'Arts and culture',environment:'Environment',other:'Something else'};
+const VOICES={housing:['Housing researchers and policy experts','Faith leaders','Reporters who cover housing','Former residents with a following'],food:['Chefs and restaurant owners','Anti-hunger advocates','Farmers and growers','Local food writers and creators'],education:['Teachers with active followings','Education researchers','Well-known alumni','Parent group leaders'],health:['Doctors and nurses','Patient advocates','Public health experts','Health reporters'],arts:['Working artists','Culture writers and critics','Venue and gallery owners','Arts educators'],environment:['Scientists','Outdoor and nature creators','Environmental reporters','Youth organizers'],other:['Experts in your field','Respected local leaders','Reporters who cover your issue','People with lived experience']};
+const vOpts=a=>VOICES[a.cause].map((t,i)=>O(a.cause+i,t));
+const O=(v,t,s)=>({v,t,s});
+
+/* The question script. "when" decides whether a question is asked at all. */
+const Q=[
+{id:'org',k:'text',ask:()=>'What is your organization called?',hint:'Your LENDonate offering is approved, so now it is time to get the word out. I will ask about your people, your channels and your supporters, then build a promotion plan: 30 days up to launch, and every week until you close.',ph:'Organization name',ack:a=>`Congratulations on the approval, ${a.org}.`},
+{id:'brand',k:'brand',ask:()=>'What are your brand colors?',hint:'Pick your main color and add a logo if you have one handy. The planner takes on your look.',ack:()=>'That looks like you now.'},
+{id:'cause',k:'one',ask:()=>'Which issue do you work on?',opts:()=>Object.entries(CAUSE).map(([v,t])=>O(v,t)),ack:()=>'I will use that to suggest the voices most likely to speak up for you.'},
+{id:'fund',k:'text',ask:()=>'Finish this sentence: We are raising money to…',hint:'Start with a verb. This goes into your drafts.',ph:'buy and renovate a 24-unit building',ack:()=>'Short enough for anyone on staff to repeat. That matters.'},
+{id:'goal',k:'money',ask:()=>'How much is your approved offering?',ph:'250,000',ack:a=>`${usd(a.goal)}. It will appear in your drafts.`},
+{id:'impact',k:'area',ask:()=>'In one sentence, what changes when this is funded?',hint:'Picture the person you serve a year from now.',ph:'Families move out of shelters and into homes of their own.',ack:a=>/\d/.test(a.impact)?'Clear, and it has a number in it. People will remember that.':'That is a strong picture. A number would make it easier to share.'},
+{id:'num',k:'text',when:a=>a.impact&&!/\d/.test(a.impact),ask:()=>'Can you put a number on that?',hint:'For example: 24 families, or 300 meals a week.',ph:'24 families',skip:'Not yet',ack:a=>a.num==='Not yet'?'I have added a task to find one.':'I will use that in your drafts.'},
+{id:'reach',k:'many',ask:()=>'Who do you most want to reach?',hint:'On LENDonate, anyone can donate. Only accredited investors can lend.',opts:()=>[O('lenders','People who could lend'),O('donors','Our current donors'),O('funders','Foundations and donor-advised funds'),O('local','The local community')],ack:a=>a.reach.length>2?'That is a broad audience. The plan reaches the closest people first.':a.reach.length?'Good focus. Each group gets its own invitation.':'Then we will start with the people closest to you and work outward.'},
+{id:'staff',k:'one',ask:()=>'How many staff and volunteers could help spread the word?',opts:()=>[O('few','Five or fewer'),O('some','6 to 20'),O('many','More than 20')],ack:a=>({few:'A small group can do this with personal conversations.',some:'Enough to give everyone a clear, small job.',many:'With that many people, a few captains will keep it organized.'})[a.staff]},
+{id:'ready',k:'one',ask:()=>'Would they share the campaign on their own accounts?',hint:'Sharing should always be a choice, never a job requirement.',opts:()=>[O('yes','Yes, many already share our posts'),O('help','They would, with some help'),O('unsure','We have not asked')],ack:a=>({yes:'Then let us pick the most active as ambassadors.',help:'A short practice session and ready-made posts will do it.',unsure:'I have added an invitation, with other ways to help for people who prefer not to post.'})[a.ready]},
+{id:'board',k:'one',ask:()=>'Will your board members promote it too?',opts:()=>[O('all','Yes, all of them'),O('some','Some of them'),O('no','We have not asked')],ack:a=>a.board==='all'?'Excellent. Give each of them specific people to contact.':'Board members often have the introductions you need. I have made time to ask.'},
+{id:'social',k:'many',ask:()=>'Which social channels do you already use?',opts:()=>Object.entries(NET).map(([v,t])=>O(v,t)),ack:a=>a.social.length?'We will build on what you have and not start anything new.':'That is fine. The plan will lean on email, your people and other voices.'},
+{id:'best',k:'one',when:a=>a.social?.length>1,valid:(v,a)=>a.social.includes(v),ask:()=>'Which one gets the best response?',opts:a=>a.social.map(v=>O(v,NET[v])),ack:a=>`${NET[a.best]} leads. The other channels will reuse its posts.`},
+{id:'often',k:'one',when:a=>a.social?.length,ask:()=>'How often do you post?',opts:()=>[O('weekly','Every week'),O('monthly','A few times a month'),O('rarely','Rarely')],ack:a=>a.often==='weekly'?'Your followers are used to hearing from you.':'We will warm up your followers before asking them for anything.'},
+{id:'list',k:'one',ask:()=>'How many people can you email?',opts:()=>[O('none','We have no email list'),O('small','Fewer than 250'),O('mid','250 to 2,000'),O('large','More than 2,000')],ack:a=>({none:'I have added a simple way to start one.',small:'Then personal notes will do more than newsletters.'})[a.list]||'Worth splitting into groups, so each gets the right message.'},
+{id:'know',k:'one',ask:()=>'Do you know any thought leaders or influencers who support your cause?',opts:()=>[O('close','Yes, we have a relationship'),O('aware','We know of some','But we have not been in touch'),O('none','Not yet')],ack:a=>({close:'That is a real advantage. We will contact them early.',aware:'Then the first job is finding someone who can introduce you.',none:'I have added time to research them and build a connection before you ask.'})[a.know]},
+{id:'names',k:'text',when:a=>a.know==='close'||a.know==='aware',ask:()=>'Who comes to mind first?',hint:'One or two names is plenty.',ph:'A name, or a few',skip:'Not yet',ack:a=>a.names==='Not yet'?'No problem. You can add names as you go.':'They go to the top of the outreach list.'},
+{id:'voices',k:'many',valid:(v,a)=>v.every(x=>vOpts(a).some(o=>o.v===x)),ask:()=>'Whose voice would your supporters trust?',hint:'These suggestions are based on the issue you work on.',opts:vOpts,ack:a=>a.voices.length?'Trust matters more than follower count, so that is where the outreach will focus.':'We will work that out during research.'},
+{id:'carry',k:'many',ask:()=>'Who else could carry your message?',opts:()=>[O('press','Local news'),O('partners','Partner nonprofits'),O('faith','Congregations'),O('biz','Local businesses'),O('gov','Elected officials')],ack:a=>a.carry.length?'Each one gets a specific request, timed to launch.':'Then your own people and channels will do the work.'},
+{id:'assets',k:'many',ask:()=>'What do you already have to share?',opts:()=>[O('photos','Strong photos'),O('video','A short video'),O('person','A person willing to tell their story')],ack:a=>a.assets.length===3?'You have what you need for a strong kit.':'I have scheduled the missing pieces.'},
+{id:'team',k:'one',ask:()=>'Who will run the promotion?',opts:()=>[O('solo','Just me'),O('small','Two or three of us'),O('full','Four or more')],ack:a=>a.team==='solo'?'I have cut the optional tasks to keep this manageable.':'I have given each task an owner.'},
+{id:'date',k:'date',ask:()=>'When does your offering go live?',hint:'That is day 30. The plan counts back from it.',ack:a=>`Launch day is ${fmt(parse(a.date),{weekday:'long',month:'long',day:'numeric'})}.`},
+{id:'weeks',k:'one',ask:()=>'How long will your offering stay open?',hint:'LENDonate says loan campaigns run four to eight weeks on average. An estimate is fine.',opts:()=>['4','6','8'].map(n=>O(n,n+' weeks')),ack:a=>`I have added a plan for each of the ${a.weeks} weeks after launch, plus what to do when it closes.`}
+];
+const ok=(q,v,a)=>v!==undefined&&(!q.valid||q.valid(v,a))&&(q.id!=='date'||parse(v)>=earliest());
+/* Walk the script, keeping only answers that still apply */
+const walk=all=>{const a={},path=[];let next=null;
+  for(const q of Q){if(q.when&&!q.when(a))continue;
+    if(!ok(q,all[q.id],a)){next=q;break}
+    a[q.id]=all[q.id];path.push(q)}
+  return{a,path,next}};
+
+const SAMPLES={
+ housing:{org:'Harbor Street Homes',brand:'#8c2f39',cause:'housing',fund:'buy and renovate a 24-unit building',goal:250000,impact:'Families move out of shelters and into homes of their own.',num:'24 families',reach:['lenders','donors','local'],staff:'some',ready:'help',board:'some',social:['facebook','instagram','linkedin'],best:'facebook',often:'monthly',list:'mid',know:'close',names:'Not yet',voices:['housing1','housing3'],carry:['press','partners','faith'],assets:['photos'],team:'small',weeks:'6'},
+ pantry:{org:'Maple Street Pantry',brand:'#2f6b2f',cause:'food',fund:'install a walk-in cooler and a loading dock',goal:80000,impact:'300 more households pick up fresh food every week.',reach:['donors'],staff:'few',ready:'unsure',board:'no',social:['facebook'],often:'rarely',list:'small',know:'none',voices:['food0'],carry:['biz'],assets:['person'],team:'solo',weeks:'4'}};
+const FALL={...SAMPLES.housing};
+
+/* Plan rules: every task exists because of an answer, or because every campaign needs it */
+const build=a=>{
+  const d=der(a),T=[],R=[],solo=a.team==='solo',C='Communications',has=(k,v)=>a[k]?.includes(v);
+  const t=(day,cat,s,x,who)=>T.push({day,cat,s,x,who});
+  const risk=(b,x)=>R.push([b,x]);
+  /* message */
+  t(2,'msg','Agree the wording','Ask LENDonate what you may say in public about the loan offering, including rate, term, risk and who can lend.','Director');
+  t(3,'msg','Write core message','One sentence, three facts and one request: lend or donate. Everyone uses the same version.',C);
+  if(a.num==='Not yet')t(4,'msg','Find your number','Choose one figure that shows the result: people served, homes, meals or hours.',C);
+  if(a.assets){if(!has('assets','person'))t(5,'msg','Find a storyteller','Ask someone you serve, explain where the story will appear, and get written consent.',C);
+    if(!has('assets','photos'))t(8,'msg','Take photos','Get five photos of people and place, with permission.',C);
+    if(!has('assets','video')&&!solo)t(11,'msg','Record a video','Sixty seconds, made on a phone, that still works with the sound off.',C)}
+  t(15,'msg','Build sharing kit','Ready-to-post text, images, the campaign link and answers to common questions, all in one folder.',C);
+  t(18,'msg','Test the message','Ask three people outside your organization to explain it back. Fix what they miss.',C);
+  /* staff and board */
+  t(1,'team','Hold kickoff','Name one promotion lead, decide who approves posts, and share these dates.','Director');
+  if(a.staff==='few')t(4,'team','Talk to each person','Explain the offering one to one and ask how each person would like to help.','Director');
+  else t(4,'team','Brief the staff','Thirty minutes: what the offering is, why it matters, and how people can help.','Director');
+  if(a.ready==='yes')t(8,'team','Pick ambassadors','Invite your most active sharers to post first on launch day.',C);
+  if(a.ready==='help')t(16,'team','Practice sharing','A short session where people write a post in their own words, using the kit.',C);
+  if(a.ready==='unsure')t(7,'team','Invite staff to share','Make it voluntary. Offer other jobs, such as calls or thank-you notes.','Director');
+  if(a.staff==='many')t(9,'team','Name captains','One person per department or site to answer questions and pass on updates.','Director');
+  if(a.staff)t(10,'team','List personal contacts','Ask each person to name five people they will tell themselves.',C);
+  if(a.board)t({all:7,some:7,no:5}[a.board],'team',{all:'Assign board contacts',some:'Meet board members',no:'Ask the board'}[a.board],{all:'Match each member with specific people to call.',some:'Speak one to one with members who have not committed, and agree on one job each.',no:'Ask every member to share the campaign and introduce three people.'}[a.board],'Board chair');
+  if(a.board==='no')risk('The board has not been asked','People will ask whether your board is behind this. Speak to them early.');
+  if(!solo)t(28,'team','Remind everyone','Send staff and board the link, the launch hour and one thing to do.',C);
+  /* own channels */
+  if(a.social&&!a.social.length)risk('No social channels','Do not start new accounts now. Rely on email, personal contacts and other voices.');
+  else{t(3,'chan','Tidy your channels','Update profiles and links, and check who has the passwords.',C);
+    if(d.best)t(9,'chan',`Plan ${d.best} posts`,`Write these first, then adapt them${d.social.length>1?' for '+d.social.map(x=>NET[x]).filter(x=>x!==d.best).join(' and '):' for email'}.`,C);
+    if(a.often&&a.often!=='weekly')t(8,'chan','Warm up followers',a.often==='rarely'?'Post twice a week about your work, with no requests yet.':'Move to a weekly post about people and progress, with no requests yet.',C);
+    if(a.often==='rarely')risk('Your social channels are quiet','Followers who have not heard from you may not respond. Start posting well before launch.');
+    t(18,'chan','Start teasers','Tell followers something is coming, and when.',C)}
+  if(solo&&d.social.length>2)risk('Too many channels for one person',`Put your effort into ${d.best} and copy posts to the rest.`);
+  if(a.list==='none'){t(7,'chan','Start an email list','Put a sign-up form on your website and ask staff to invite contacts who want to hear more.',C);risk('No email list','Without one, launch day depends on personal messages and other people sharing.')}
+  if(a.list==='small')t(10,'chan','Grow your list','Ask staff, volunteers and partners to invite people who want to hear more.',C);
+  if(a.list==='mid'||a.list==='large')t(10,'chan','Sort your list','Split it into closest supporters, past donors, possible lenders and everyone else.',C);
+  t(23,'chan','Write launch emails','A launch message, a progress update and a last call.',C);
+  t(25,'chan','Schedule posts','Load launch day and the first two weeks'+(solo?', three posts a week.':', plus time to reply to comments.'),C);
+  /* voices */
+  const named=a.names&&a.names!=='Not yet'?` Start with ${a.names}.`:'',kinds=a.voices?.length?' Focus on: '+a.voices.map(x=>vOpts(a).find(o=>o.v===x).t).join('; ').toLowerCase()+'.':'';
+  if(a.know==='close'){t(5,'voice','Call your champions','Tell them before anyone else and ask for their advice.'+named+kinds,'Director');t(12,'voice','Agree their role','A post, a quote, an introduction or an event. Get one clear yes from each.','Director')}
+  else{t(5,'voice','List 15 voices','Thought leaders and influencers who already speak about your issue.'+named+kinds,C);
+    if(a.know==='aware')t(8,'voice','Find introductions','Ask staff, board and partners who knows them.','Board chair');
+    if(a.know==='none'){t(7,'voice','Follow and engage','Comment on and share their work before you ask for anything.',C);risk('No relationships with influencers yet','Expect a few to say yes. Contact 15 and look for people with a real tie to your issue.')}
+    t(11,'voice','Send first requests','Short and personal: why them, what you are doing, one small thing to do.','Director');
+    t(17,'voice','Follow up once','Send one polite reminder, with a ready-made post.',C)}
+  if(has('carry','partners'))t(9,'voice','Ask partner groups','Offer a trade: they share yours, you share theirs.','Director');
+  if(has('carry','press'))t(14,'voice','Pitch local news','Lead with a person and a local angle, not the financing.',C);
+  if(has('carry','faith'))t(14,'voice','Ask congregations','Request a mention in bulletins and announcements for launch week.','Director');
+  if(has('carry','biz'))t(15,'voice','Visit businesses','Ask for a poster, a counter card or a post.','Director');
+  if(has('carry','gov'))t(16,'voice','Brief officials','Ask for a visit or a statement of support for your work.','Director');
+  if(has('reach','donors'))t(12,'voice','Call top donors','Tell them first and ask who else should know.','Director');
+  if(has('reach','lenders'))t(17,'voice','Invite likely lenders','Host a small briefing, using only the wording agreed with LENDonate.','Board chair');
+  if(has('reach','funders'))t(13,'voice','Brief your funders','Ask program officers and fund advisors to pass it on.','Director');
+  if(has('reach','local')&&!solo)t(19,'voice','Plan a local event','An open house or site tour in launch week, with something to photograph.',C);
+  t(21,'voice','Send out the kit','Give each supporter their post, link and date. Ask them to disclose any payment or formal tie to you.',C);
+  /* launch */
+  t(26,'launch','Test every link','Open the campaign page from each post and email, on a phone and a computer.',C);
+  t(27,'launch','Go or no-go','Check wording, kit, emails and confirmed voices.','Director');
+  t(29,'launch','Write to your top 20','Send personal notes asking them to act or share in the first hour.','Director');
+  t(30,'launch','Launch day','Staff and board post first, then your channels, then your champions. Reply to everyone the same day.','Everyone');
+  const d1=addD(d.launch,-29);
+  for(const x of T){
+    if(x.day<30){let s=addD(d1,x.day-1).getDay()===0?1:-1;
+      while(off(addD(d1,x.day-1))||x.day<1||x.day>29){x.day+=s;if(x.day<1)s=1;if(x.day>29)s=-1}}
+    if(solo)x.who='You'}
+  T.sort((x,y)=>x.day-y.day);
+  /* keep days manageable: move overflow to the next working day with room */
+  const cap=solo?2:3,load={};
+  for(const x of T){let n=x.day;while(n<25&&(load[n]>=cap||off(addD(d1,n-1))))n++;
+    if(!off(addD(d1,n-1)))x.day=n;load[x.day]=(load[x.day]||0)+1;x.date=addD(d1,x.day-1)}
+  T.sort((x,y)=>x.day-y.day);
+  return{T,R,d,d1};
+};
+/* After launch: one theme per week until the offering closes */
+const after=a=>{
+  const N=+a.weeks;if(!N)return{N:0,W:[],A:[],close:null};
+  const d=der(a),solo=a.team==='solo',C='Communications',has=(k,v)=>a[k]?.includes(v),half=N/2;
+  const spare=[['Tell a story','story'],['Bring in new voices','voices'],['Invite people in','invite']];
+  const W=[];
+  for(let w=1;w<=N;w++){
+    const start=addD(d.launch,1+(w-1)*7),L=[];
+    const t=(o,cat,s,x,who)=>{let y=addD(start,o),s1=w===N?-1:1;while(off(y))y=addD(y,s1);L.push({cat,s,x,who:solo?'You':who,date:y})};
+    let theme;
+    if(w===1){theme='Say thank you';
+      t(0,'team','Thank first supporters','A personal note or call to everyone who gave, lent or shared on launch day.','Director');
+      t(1,'chan','Share day-one results','Post and email what happened on launch day, and thank people as a group.',C);
+      t(4,'voice','Check in with voices',(a.know==='close'?'Thank the champions who posted':'Thank anyone who posted')+', and send one friendly nudge to those who said yes but have not yet.',C);
+      t(5,'launch','Start weekly tracking','Each week, note page visits, shares, donations and lender interest, and where they came from.',C);
+    }else if(w===N){theme='Last call';
+      t(1,'chan','Send last call','Name the closing date, what is still needed and what it will do.',C);
+      t(3,'team','Make final calls','Staff and board each contact people who showed interest but have not acted.','Board chair');
+      t(6,'launch','Closing day','Post a morning reminder and an evening thank-you. Reply to everyone.','Everyone');
+    }else if(w===N-1){theme='Final stretch';
+      t(0,'chan','Announce closing date','Confirm the date with LENDonate, then tell every audience how long is left.',C);
+      t(2,'voice','Ask for one more post','Send each supportive voice an updated post with the closing date.',C);
+      if(has('reach','lenders'))t(4,'voice','Hold a lender Q&A','A second short briefing, using only the wording agreed with LENDonate.','Board chair');
+    }else if(w===2){theme='Show progress';
+      t(0,'chan','Post first progress','Share where the campaign stands and one detail about what it will change.',C);
+      if(has('reach','local'))t(2,'voice','Share event photos','Post photos from launch week, and thank the people in them if they agree to be named.',C);
+      if(a.list&&a.list!=='none')t(4,'chan','Email people who missed it','Resend the launch message with a new subject line to people who did not open it.',C);
+      if(!solo)t(5,'team','Update staff and board','What has worked, what is needed, and one thing each person can do this week.','Director');
+    }else if(w===half){theme='Check and adjust';
+      t(1,'chan','Send midway update','Progress so far, a photo or quote, and a clear request.',C);
+    }else{const [name,k]=spare.shift();theme=name;
+      if(k==='story')t(1,'msg','Publish a personal story','One person, in their own words, with consent. Use it in email and '+(d.best||'on your website')+'.',C);
+      if(k==='voices'){t(1,'voice','Invite five new voices','Ask those who have already posted who else would care.','Director');
+        if(has('carry','press'))t(3,'voice','Send news a milestone','Offer reporters a fresh angle: progress, a person or a site visit.',C)}
+      if(k==='invite')t(2,'voice','Host an open house','A short tour or call where supporters can ask questions.','Director');
+      if(!solo)t(4,'team','Feature a '+{story:'staff member',voices:'volunteer',invite:'board member'}[k],'A short post on why they care about this work, if they are happy to take part.',C);
+    }
+    if(w===half)t(4,'launch','Hold midway review','Put more time into the two sources bringing the most support. Drop the weakest.','Director');
+    if(w===3&&N>4)t(0,'chan','Refresh your posts','The posts you scheduled before launch run out now. Load the next set.',C);
+    L.sort((x,y)=>x.date-y.date);W.push({name:'Week '+w,theme,start,L});
+  }
+  const close=addD(d.launch,N*7),L=[],t=(o,cat,s,x,who)=>L.push({cat,s,x,who:solo?'You':who,date:wkday(addD(close,o))});
+  t(2,'msg','Announce the result','Tell every audience what was raised and what happens next, whatever the total.','Director');
+  t(5,'team','Thank your helpers','Thank staff, board, partners and influencers by name, and tell them what their help did.','Director');
+  t(30,'msg','Send first impact update','Show how the money is being used. It is the best start to your next campaign.',C);
+  W.push({name:'After closing',theme:'Report back',start:addD(close,1),L});
+  return{N,W,A:W.flatMap(w=>w.L),close};
+};
+const CAT={msg:'Message',team:'Staff and board',chan:'Your channels',voice:'Voices and partners',launch:'Launch'};
+
+const show=(q,v)=>q.k==='one'?q.optsFor.find(o=>o.v===v)?.t:q.k==='many'?(v.length?v.map(x=>q.optsFor.find(o=>o.v===x)?.t).join(', '):'None yet'):q.k==='money'?usd(v):q.k==='date'?fmt(parse(v),{month:'long',day:'numeric',year:'numeric'}):q.k==='brand'?(S.logo?'Color and logo added':'Color chosen'):v;
+
+const form=(q,a,v)=>{
+  let h=`<form class="q" id="q" tabindex="-1" data-q="${q.id}"><h2>${esc(q.ask(a))}</h2>`+(q.hint?`<p class="hint">${esc(q.hint)}</p>`:'');
+  const go='<div class="row"><button class="go">Continue</button>'+(q.skip?`<button type="button" class="plain" data-pick="${q.skip}">${q.skip}</button>`:'')+'</div>';
+  if(q.k==='one')h+='<div class="opts">'+q.opts(a).map(o=>`<button type="button" class="opt" data-pick="${o.v}">${esc(o.t)}${o.s?`<small>${esc(o.s)}</small>`:''}</button>`).join('')+'</div>';
+  if(q.k==='many')h+='<div class="opts">'+q.opts(a).map(o=>`<label class="opt"><input type="checkbox" id="c-${o.v}" value="${o.v}" ${v?.includes(o.v)?'checked':''}>${esc(o.t)}</label>`).join('')+'</div>'+go;
+  if(q.k==='text'||q.k==='money')h+=`<input type="text" id="f" maxlength="80" aria-label="${esc(q.ask(a))}" placeholder="${esc(q.ph)}" ${q.k==='money'?'inputmode="numeric"':''} value="${esc(v==='Not yet'?'':q.k==='money'&&v?v.toLocaleString('en-US'):v)}">`+go;
+  if(q.k==='area')h+=`<textarea id="f" rows="3" maxlength="240" aria-label="${esc(q.ask(a))}" placeholder="${esc(q.ph)}">${esc(v)}</textarea>`+go;
+  if(q.k==='date')h+=`<input type="date" id="f" aria-label="Launch date" min="${iso(earliest())}" value="${v||iso(earliest())}"><p class="hint">The earliest date that leaves 30 days is ${fmt(earliest(),{weekday:'long',month:'long',day:'numeric'})}.</p>`+go;
+  if(q.k==='brand'){const c=S.a.brand||'#0f5c6e';h+='<div class="row">'+[['#0f5c6e','Teal'],['#8c2f39','Brick'],['#2f6b2f','Green'],['#1f4aa8','Blue'],['#f2b51d','Gold'],['#5b2a6e','Plum']].map(([x,n])=>`<button type="button" class="sw" style="background:${x}" data-sw="${x}" aria-label="${n}" aria-pressed="${x===c}"></button>`).join('')+`<input type="color" id="col" value="${c}" aria-label="Custom color"></div><div class="row"><label for="logo">Logo (optional)</label><input type="file" id="logo" accept="image/png,image/jpeg,image/webp"></div>`+go}
+  if(q.id==='org')h+='<p class="hint">Or see the finished plan for a fictional nonprofit:</p><div class="opts"><button type="button" class="opt" data-sample="housing">Harbor Street Homes<small>Active channels, a mid-size team and known supporters</small></button><button type="button" class="opt" data-sample="pantry">Maple Street Pantry<small>One organizer, quiet channels and no influencer contacts</small></button></div>';
+  return h+'<p class="err" role="alert" hidden></p></form>';
+};
+
+const setBrand=c=>{const n=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4),L=.2126*n[0]+.7152*n[1]+.0722*n[2];
+  document.documentElement.style.setProperty('--brand',c);document.documentElement.style.setProperty('--on',1.05/(L+.05)>=(L+.05)/.056?'#fff':'#111')};
+
+const drafts=(a,d)=>{const n=a.num&&a.num!=='Not yet'?` Our target: ${a.num}.`:'',when=fmt(d.launch,{month:'long',day:'numeric'}),how='Anyone can donate. Accredited investors can also lend.',link='(Add your campaign link)';
+  return[['Message to staff and volunteers',`Hello everyone,\n\nOn ${when} our campaign goes live on LENDonate. We are raising ${usd(d.goal)} to ${d.fund}.\n\n${a.impact}${n}\n\nWould you help us spread the word? You could share a post, tell five people you know, or help with thank-you notes. Sharing on your own accounts is entirely up to you. We will send ready-made posts before launch.\n\nReply and tell me which you would like to do.`],
+  [`${d.best||'Social'} post for launch day`,`${a.impact}${n}\n\nToday ${d.org} launched a campaign on LENDonate to ${d.fund}. ${how}\n\nCannot give right now? Sharing this helps too.\n\n${link}`],
+  ['Note to a thought leader or influencer',`Hello,\n\nI work with ${d.org}. You speak up for the issue we work on every day, so I wanted you to hear this before we announce it.\n\nOn ${when} we launch a campaign to ${d.fund}. ${a.impact}\n\nWould you share one post that day? I can send text and photos, or you can say it your own way. I would also welcome your advice.\n\nThank you for considering it.`],
+  ['Launch-day email',`Subject: We are live\n\n${a.impact}${n}\n\nToday we launched our ${usd(d.goal)} campaign on LENDonate to ${d.fund}. ${how}\n\nThere are two ways to help today: visit our campaign page, and forward this to one person who cares about this as much as you do.\n\n${link}\n\nThank you for standing with ${d.org}.`],
+  ['Midway update',`Subject: Halfway through our campaign\n\nSince ${when}, people have come together to help us ${d.fund}. So far we have raised (add the current total) toward ${usd(d.goal)}.\n\n${a.impact}${n}\n\nIf you have been meaning to help, this is a good week to do it. ${how}\n\n${link}\n\nThank you to everyone who has given, lent or shared.`],
+  ['Last call',`Subject: Our campaign closes ${fmt(after(a).close,{month:'long',day:'numeric'})}\n\nThis is the final week of our campaign to ${d.fund}.\n\n${a.impact}${n}\n\nWe still need (add the amount left). ${how}\n\nIf you have already helped, thank you. One more share today could reach the person who gets us there.\n\n${link}`]]};
+
+const render=(focus)=>{
+  const {a,path,next}=walk(S.a),P=build(a),{T,R,d,d1}=P,{N,W,A,close}=after(a),done=!next;
+  setBrand(a.brand||'#0f5c6e');
+  $('#org').textContent=a.org||'Campaign promotion planner';
+  $('#mark').innerHTML=S.logo?`<img src="${S.logo}" alt="">`:esc((a.org||'Campaign Promotion').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase());
+  const left=next?Q.slice(Q.indexOf(next)).filter(q=>!q.when||q.when(a)).length:0;
+  $('#prog i').style.width=100*path.length/(path.length+left)+'%';
+  $('#fill').hidden=done;
+  /* conversation */
+  let h='',acc={},prev=build({}).T.map(x=>x.s),fresh=[];
+  for(const q of path){q.optsFor=q.opts?.(acc);
+    if(S.edit===q.id){h+=form(q,acc,a[q.id]);acc[q.id]=a[q.id];prev=build(acc).T.map(x=>x.s);continue}
+    h+=`<p class="ack">${esc(q.ask(acc))}</p><button class="you" data-edit="${q.id}">${esc(show(q,a[q.id]))}<small>Change</small></button>`;
+    acc[q.id]=a[q.id];
+    const now=build(acc).T.map(x=>x.s),plus=now.filter(x=>!prev.includes(x));
+    h+=`<div class="ack"><p>${esc(q.ack(acc))}</p>${plus.length?`<p class="add">Added to plan: ${esc(plus.join(', '))}</p>`:''}</div>`;
+    if(q.id===S.last)fresh=plus;prev=now}
+  if(next&&!S.edit)h+=form(next,a,S.a[next.id]);
+  if(done&&!S.edit)h+=`<div class="q" id="q" tabindex="-1"><h2>Your promotion plan is ready</h2><p>${T.length} tasks before launch, starting ${fmt(T[0].date,{weekday:'long',month:'long',day:'numeric'})}, and ${A.length} after it.${R.length?` Start with the ${R.length===1?'item':R.length+' items'} to resolve.`:''} You can change any answer above and the plan will update.</p><div class="row"><button class="go" data-copy="plan">Copy the plan</button><button class="plain" id="see">See the plan</button></div></div>`;
+  $('#log').innerHTML=h;
+  /* plan */
+  const first=addD(d1,-((d1.getDay()+6)%7)),weeks=[];
+  for(let w=first;w<=d.launch;w=addD(w,7)){const days=[0,1,2,3,4].map(i=>addD(w,i));if(days.some(x=>x>=d1&&x<=d.launch))weeks.push(days)}
+  const num=x=>Math.round((x-d1)/864e5)+1;
+  let p=`<div><h2>${done?esc(d.org)+': 30 days to launch, '+N+' weeks live':'Your 30 days to launch'}</h2><p class="sub">${a.date?'':'Dates are provisional until you choose a launch day. '}Weekends, Christmas and New Year's Day are left free.</p><div class="key">${Object.entries(CAT).map(([k,v])=>`<span class="${k}">${v}</span>`).join('')}</div><div class="cal">${['Mon','Tue','Wed','Thu','Fri'].map(x=>`<b class="wd">${x}</b>`).join('')}${weeks.flat().map(x=>{const n=num(x);if(n<1||n>30)return'<div class="day off"></div>';
+    return`<div class="day${n===30?' big':''}"><p><b>${n}</b><span>${fmt(x)}</span></p>${holiday(x)?'<span class="hol">Holiday</span>':''}${T.filter(t=>t.day===n).map(t=>`<span class="t ${t.cat}${fresh.includes(t.s)?' new':''}${S.done[t.s]?' done':''}">${esc(t.s)}</span>`).join('')}</div>`}).join('')}</div></div>`;
+  const row=(t,when)=>`<label class="task"><input type="checkbox" data-done="${esc(t.s)}" ${S.done[t.s]?'checked':''}><time>${when}</time><div><b>${esc(t.s)}</b><span class="tag ${t.cat}">${a.team?t.who:CAT[t.cat]}</span><small>${esc(t.x)}</small></div></label>`;
+  if(N)p+=`<div><h3>Then ${N} weeks live, closing ${fmt(close,{month:'long',day:'numeric'})}</h3><ol class="live${S.last==='weeks'?' new':''}">${W.map(w=>`<li><small>${w.name}, from ${fmt(w.start)}</small><b>${w.theme}</b></li>`).join('')}</ol></div>`;
+  if(a.staff)p+=`<div><h3>When each group comes in before launch</h3><div class="waves">${Object.entries(CAT).map(([k,v])=>{const L=T.filter(t=>t.cat===k),x=L[0].day,y=L[L.length-1].day;return`<b>${v}</b><small>Day ${x} to ${y}</small><div class="lane"><span class="${k}" style="margin-left:${(x-1)/.3}%;width:${(y-x+1)/.3}%"></span></div>`}).join('')}</div></div>`;
+  if(R.length)p+=`<div><h3>Resolve these first</h3><ul class="risks">${R.map(([b,x])=>`<li><b>${b}</b>${x}</li>`).join('')}</ul></div>`;
+  p+=`<div><h3>Before launch, week by week</h3>${weeks.map((w,i)=>{const L=T.filter(t=>t.date>=w[0]&&t.date<=w[4]);return L.length?`<div class="wk"><h4>Week of ${fmt(w[0],{month:'long',day:'numeric'})}</h4>${L.map(t=>row(t,'Day '+t.day)).join('')}</div>`:''}).join('')}</div>`;
+  if(N)p+=`<div><h3>After launch, week by week</h3>${W.map(w=>`<div class="wk"><h4>${w.name}: ${w.theme}</h4>${w.L.map(t=>row(t,fmt(t.date))).join('')}</div>`).join('')}</div>`;
+  if(done)p+=`<div><h3>First drafts from your answers</h3>${drafts(a,d).map(([t,x],i)=>`<div class="draft"><b>${t}</b><pre>${esc(x)}</pre><button class="plain" data-copy="${i}">Copy</button></div>`).join('')}</div>`;
+  p+=`<p class="fine">Concept demo. Questions and plan rules are scripted, and the sample nonprofits are fictional. Not an official LENDonate product. It assumes the offering is already approved. Who can lend or donate, the $50,000 minimum and typical campaign length come from <a href="https://www.lendonate.com/borrowing/">LENDonate's website</a>, read December 22, 2026.</p>`;
+  $('#plan').innerHTML=p;
+  if(focus){const q=$('#q'),l=$('#log');q?.focus({preventScroll:true});if(q)l.scrollTop=S.edit?q.offsetTop-l.offsetTop-12:l.scrollHeight-Math.max(l.clientHeight,q.offsetHeight+60)}
+};
+
+const answer=(id,v)=>{S.a[id]=v;S.edit=null;S.last=id;render(true)};
+const fail=m=>{const e=$('#q .err');e.textContent=m;e.hidden=false};
+const toPlan=()=>$('#plan').scrollIntoView({block:'start'});
+const text=()=>{const {a}=walk(S.a),{T,R,d}=build(a),{W}=after(a);return`${d.org}: promotion plan\nOffering: ${usd(d.goal)}   Launch: ${fmt(d.launch,{month:'long',day:'numeric',year:'numeric'})}\n\n${R.length?'Resolve first\n'+R.map(r=>`- ${r[0]}: ${r[1]}`).join('\n')+'\n\n':''}${T.map(t=>`Day ${t.day} (${fmt(t.date)}) ${t.s} [${t.who}]\n  ${t.x}`).join('\n')}\n\n${W.map(w=>w.name+': '+w.theme+'\n'+w.L.map(t=>`${fmt(t.date)} ${t.s} [${t.who}]\n  ${t.x}`).join('\n')).join('\n\n')}`};
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  if(D.pick!==undefined)answer(b.closest('form').dataset.q,D.pick);
+  else if(D.edit){S.edit=D.edit;render(true)}
+  else if(D.sw){$('#col').value=D.sw;document.querySelectorAll('.sw').forEach(s=>s.setAttribute('aria-pressed',s===b));setBrand(D.sw)}
+  else if(D.sample){S={a:{...SAMPLES[D.sample],date:iso(earliest())},done:{},edit:null,last:null};render(true)}
+  else if(b.id==='fill'){S.edit=null;for(let n,i=0;(n=walk(S.a).next)&&i<40;i++)S.a[n.id]=n.id==='date'?iso(earliest()):FALL[n.id];S.last=null;render(true)}
+  else if(b.id==='reset'){S={a:{},done:{},edit:null,last:null};render(true)}
+  else if(b.id==='see')toPlan();
+  else if(D.copy){const {a}=walk(S.a),x=D.copy==='plan'?text():drafts(a,der(a))[D.copy][1],old=b.textContent;
+    try{await navigator.clipboard.writeText(x);b.textContent='Copied'}catch{b.textContent='Copy was blocked'}
+    setTimeout(()=>b.textContent=old,1800)}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const id=e.target.dataset.q,q=Q.find(x=>x.id===id),v=$('#f')?.value.trim();
+  if(q.k==='many')return answer(id,[...e.target.querySelectorAll('input:checked')].map(x=>x.value));
+  if(q.k==='brand')return answer(id,$('#col').value);
+  if(q.k==='one')return;
+  if(!v)return fail(q.k==='date'?'Choose a date.':'Type an answer to continue.');
+  if(q.k==='money'){const n=Number(v.replace(/[$,\s]/g,''));return n>=50000&&n<=1e8?answer(id,Math.round(n)):fail('Enter an amount of $50,000 or more, using digits. LENDonate loans start there.')}
+  if(q.k==='date'){const x=parse(v);if(x<earliest())return fail('That leaves less than 30 days. Choose a later date.');if(off(x))return fail('That is a weekend or holiday. Choose a weekday so people are around to help.')}
+  answer(id,v)});
+document.addEventListener('input',e=>{if(e.target.id==='col'){setBrand(e.target.value);document.querySelectorAll('.sw').forEach(s=>s.setAttribute('aria-pressed',s.dataset.sw===e.target.value))}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.done){S.done[t.dataset.done]=t.checked;for(const x of document.querySelectorAll('.cal .t'))if(x.textContent===t.dataset.done)x.classList.toggle('done',t.checked)}
+  if(t.id==='logo'&&t.files[0]){if(t.files[0].size>1e6)return fail('Choose a logo under 1 MB.');const r=new FileReader();r.onload=()=>{S.logo=r.result;$('#mark').innerHTML=`<img src="${r.result}" alt="">`};r.readAsDataURL(t.files[0])}});
+const hot=window.claude?.hot,start=s=>{if(s?.a)S=s;render(false)};
+hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script></body></html>
